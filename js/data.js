@@ -1,13 +1,37 @@
 const INITIAL_DATA = {
     governorates: [
-        { id: 1, name: "القاهرة", centers: ["المرج", "السلام", "عين شمس", "النزهة", "حلوان", "المعادي"] },
-        { id: 2, name: "الجيزة", centers: ["الدقي", "العجوزة", "الهرم", "فيصل", "المهندسين"] },
-        { id: 3, name: "الإسكندرية", centers: ["محرم بك", "سيدي جابر", "العصافرة", "العجمي"] }
+        { id: 1, name: "القاهرة", centers: ["المرج", "السلام", "عين شمس", "النزهة", "حلوان", "المعادي", "وسط البلد", "مصر الجديدة"] },
+        { id: 2, name: "الجيزة", centers: ["الدقي", "العجوزة", "الهرم", "فيصل", "المهندسين", "6 أكتوبر", "الشيخ زايد"] },
+        { id: 3, name: "الإسكندرية", centers: ["محرم بك", "سيدي جابر", "العصافرة", "العجمي", "المنشية", "سموحة"] },
+        { id: 4, name: "الدقهلية", centers: ["المنصورة", "طلخا", "ميت غمر", "السنبلاوين"] },
+        { id: 5, name: "البحر الأحمر", centers: ["الغردقة", "سفاجا", "القصير", "مرسى علم"] },
+        { id: 6, name: "البحيرة", centers: ["دمنهور", "كفر الدوار", "رشيد", "إدكو"] },
+        { id: 7, name: "الفيوم", centers: ["الفيوم", "إطسا", "طامية", "سنورس"] },
+        { id: 8, name: "الغربية", centers: ["طنطا", "المحلة الكبرى", "كفر الزيات", "زفتى"] },
+        { id: 9, name: "الإسماعيلية", centers: ["الإسماعيلية", "فايد", "القنطرة شرق", "القنطرة غرب"] },
+        { id: 10, name: "المنوفية", centers: ["شبين الكوم", "قويسنا", "بركة السبع", "منوف"] },
+        { id: 11, name: "المنيا", centers: ["المنيا", "ملوي", "بني مزار", "مغاغة"] },
+        { id: 12, name: "القليوبية", centers: ["بنها", "شبرا الخيمة", "قليوب", "الخانكة"] },
+        { id: 13, name: "الوادي الجديد", centers: ["الخارجة", "الداخلة", "الفرافرة"] },
+        { id: 14, name: "السويس", centers: ["السويس", "الأربعين", "بورتوفيق"] },
+        { id: 15, name: "الشرقية", centers: ["الزقازيق", "العاشر من رمضان", "بلبيس", "فاقوس"] },
+        { id: 16, name: "سوهاج", centers: ["سوهاج", "أخميم", "طما", "طهطا"] },
+        { id: 17, name: "جنوب سيناء", centers: ["شرم الشيخ", "طور سيناء", "دهب", "نويبع"] },
+        { id: 18, name: "شمال سيناء", centers: ["العريش", "بئر العبد", "الشيخ زويد"] },
+        { id: 19, name: "قنا", centers: ["قنا", "نجع حمادي", "دشنا", "أبو تشت"] },
+        { id: 20, name: "كفر الشيخ", centers: ["كفر الشيخ", "دسوق", "فوه", "بلطيم"] },
+        { id: 21, name: "مطروح", centers: ["مرسى مطروح", "الضبعة", "العلمين", "سيوة"] },
+        { id: 22, name: "الأقصر", centers: ["الأقصر", "إسنا", "أرمنت"] },
+        { id: 23, name: "أسوان", centers: ["أسوان", "كوم أمبو", "إدفو", "نصر النوبة"] },
+        { id: 24, name: "أسيوط", centers: ["أسيوط", "ديروط", "منفلوط", "البداري"] },
+        { id: 25, name: "بني سويف", centers: ["بني سويف", "الواسطى", "ناصر", "ببا"] },
+        { id: 26, name: "بورسعيد", centers: ["بورسعيد", "بورفؤاد"] },
+        { id: 27, name: "دمياط", centers: ["دمياط", "دمياط الجديدة", "رأس البر", "فارسكور"] }
     ],
     offices: [
-        { id: "OFF001", name: "مكتب رمسيس", address: "القاهرة - رمسيس بجوار المحطة", code: "RAM01", shippingAllowed: true, morningShift: ["أحمد محمد", "01001234567"], eveningShift: ["محمود علي", "01111234567"] },
-        { id: "OFF002", name: "مكتب الجيزة", address: "الجيزة - المنيب أسفل الدائري", code: "GIZ01", shippingAllowed: true, morningShift: ["سارة إبراهيم", "01221234567"], eveningShift: ["ياسر سعيد", "01551234567"] },
-        { id: "OFF003", name: "مكتب الإسكندرية", address: "محرم بك - موقف الأقاليم", code: "ALX01", shippingAllowed: false, morningShift: ["كريم حسن", "01009876543"], eveningShift: ["نهى كمال", "01119876543"] }
+        { id: "OFF001", name: "مكتب رمسيس", address: "القاهرة - رمسيس بجوار المحطة", location: "https://maps.google.com/?q=Ramis+Station", code: "RAM01", shippingAllowed: true, morningShift: ["أحمد محمد", "01001234567"], eveningShift: ["محمود علي", "01111234567"] },
+        { id: "OFF002", name: "مكتب الجيزة", address: "الجيزة - المنيب أسفل الدائري", location: "https://maps.google.com/?q=Munib+Station", code: "GIZ01", shippingAllowed: true, morningShift: ["سارة إبراهيم", "01221234567"], eveningShift: ["ياسر سعيد", "01551234567"] },
+        { id: "OFF003", name: "مكتب الإسكندرية", address: "محرم بك - موقف الأقاليم", location: "https://maps.google.com/?q=Moharam+Bek", code: "ALX01", shippingAllowed: false, morningShift: ["كريم حسن", "01009876543"], eveningShift: ["نهى كمال", "01119876543"] }
     ],
     buses: [
         { 
@@ -74,7 +98,9 @@ const INITIAL_DATA = {
     routes: [
         { from: "القاهرة", to: "الإسكندرية", duration: "3 ساعات", price: "150 ج.م" },
         { from: "القاهرة", to: "شرم الشيخ", duration: "7 ساعات", price: "350 ج.م" },
-        { from: "القاهرة", to: "الغردقة", duration: "6 ساعات", price: "300 ج.م" }
+        { from: "القاهرة", to: "الغردقة", duration: "6 ساعات", price: "300 ج.م" },
+        { from: "القاهرة", to: "المنصورة", duration: "2.5 ساعة", price: "100 ج.م" },
+        { from: "الإسكندرية", to: "مطروح", duration: "4 ساعات", price: "120 ج.م" }
     ],
     openReturn: {
         description: "الخدمة تتيح للعملاء حجز رحلة ذهاب وعودة بدون تحديد موعد العودة.",
@@ -90,5 +116,5 @@ const INITIAL_DATA = {
     ]
 };
 
-// Initialize localStorage if empty or outdated
+// Initialize localStorage (Force update for new governorates and structure)
 localStorage.setItem('otobeesy_data', JSON.stringify(INITIAL_DATA));

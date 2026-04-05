@@ -118,14 +118,17 @@ document.addEventListener('DOMContentLoaded', () => {
                             <th>العمليات</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="offices-table-body">
                         ${data.offices.map(office => `
                             <tr>
                                 <td><span class="badge">${office.code}</span></td>
                                 <td>${office.name}</td>
                                 <td>${office.address}</td>
                                 <td>${office.shippingAllowed ? '<span class="text-success">مسموح</span>' : '<span class="text-danger">ممنوع</span>'}</td>
-                                <td><button class="btn-sm" onclick="viewOfficeStaff('${office.id}')">الموظفين</button></td>
+                                <td>
+                                    <button class="btn-sm" onclick="viewOfficeStaff('${office.id}')">الموظفين</button>
+                                    ${currentRole === 'admin' ? `<button class="btn-sm btn-danger" onclick="deleteOffice('${office.id}')">حذف</button>` : ''}
+                                </td>
                             </tr>
                         `).join('')}
                     </tbody>
@@ -271,11 +274,28 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="kb-card">
                 <h3>استعلام عن مدة الرحلة</h3>
                 <div class="route-search">
-                    <select id="route-from"><option value="">من محافظة</option>${data.governorates.map(g => `<option>${g.name}</option>`)}</select>
-                    <select id="route-to"><option value="">إلى محافظة</option>${data.governorates.map(g => `<option>${g.name}</option>`)}</select>
+                    <select id="route-from">
+                        <option value="">من محافظة</option>
+                        ${data.governorates.map(g => `<option value="${g.name}">${g.name}</option>`).join('')}
+                    </select>
+                    <select id="route-to">
+                        <option value="">إلى محافظة</option>
+                        ${data.governorates.map(g => `<option value="${g.name}">${g.name}</option>`).join('')}
+                    </select>
                     <button class="btn-primary" onclick="calculateDuration()">عرض المدة</button>
                 </div>
                 <div id="route-result" class="mt-3 text-center h4"></div>
+            </div>
+            <div class="routes-table mt-4">
+                <h3>المسارات المسجلة</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr><th>من</th><th>إلى</th><th>المدة</th><th>السعر</th></tr>
+                    </thead>
+                    <tbody>
+                        ${data.routes.map(r => `<tr><td>${r.from}</td><td>${r.to}</td><td>${r.duration}</td><td>${r.price}</td></tr>`).join('')}
+                    </tbody>
+                </table>
             </div>
         `;
     }
@@ -290,7 +310,23 @@ document.addEventListener('DOMContentLoaded', () => {
                     <h3><i class="fas fa-plus"></i> إدارة المكاتب</h3>
                     <input type="text" id="new-office-name" placeholder="اسم المكتب">
                     <input type="text" id="new-office-code" placeholder="كود المكتب">
+                    <input type="text" id="new-office-address" placeholder="عنوان المكتب">
+                    <input type="text" id="new-office-location" placeholder="رابط اللوكيشن">
                     <button class="btn-primary mt-2" onclick="addNewOffice()">إضافة مكتب</button>
+                </div>
+                <div class="kb-card">
+                    <h3><i class="fas fa-plus"></i> إدارة المحافظات</h3>
+                    <input type="text" id="new-gov-name" placeholder="اسم المحافظة">
+                    <input type="text" id="new-gov-centers" placeholder="المراكز (فصل بفاصلة)">
+                    <button class="btn-primary mt-2" onclick="addNewGovernorate()">إضافة محافظة</button>
+                </div>
+                <div class="kb-card">
+                    <h3><i class="fas fa-route"></i> إضافة مسار رحلة</h3>
+                    <input type="text" id="new-route-from" placeholder="من">
+                    <input type="text" id="new-route-to" placeholder="إلى">
+                    <input type="text" id="new-route-duration" placeholder="المدة">
+                    <input type="text" id="new-route-price" placeholder="السعر">
+                    <button class="btn-primary mt-2" onclick="addNewRoute()">إضافة مسار</button>
                 </div>
                 <div class="kb-card">
                     <h3><i class="fas fa-bell"></i> تنبيهات الموظفين</h3>
@@ -308,6 +344,152 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Global Actions ---
 
+    window.addNewOffice = () => {
+        const name = document.getElementById('new-office-name').value;
+        const code = document.getElementById('new-office-code').value;
+        const address = document.getElementById('new-office-address').value;
+        const location = document.getElementById('new-office-location').value;
+
+        if (!name || !code) return alert('يرجى إدخال الاسم والكود');
+
+        const data = JSON.parse(localStorage.getItem('otobeesy_data'));
+        const newOffice = {
+            id: 'OFF' + Date.now(),
+            name, code, address, location,
+            shippingAllowed: true,
+            morningShift: ["غير محدد", "000"],
+            eveningShift: ["غير محدد", "000"]
+        };
+
+        data.offices.push(newOffice);
+        localStorage.setItem('otobeesy_data', JSON.stringify(data));
+        alert('تم إضافة المكتب بنجاح');
+        loadSection('admin-panel');
+    };
+
+    window.deleteOffice = (officeId) => {
+        if (!confirm('هل أنت متأكد من حذف هذا المكتب؟')) return;
+        const data = JSON.parse(localStorage.getItem('otobeesy_data'));
+        data.offices = data.offices.filter(o => o.id !== officeId);
+        localStorage.setItem('otobeesy_data', JSON.stringify(data));
+        loadSection('kb-section');
+    };
+
+    window.addNewGovernorate = () => {
+        const name = document.getElementById('new-gov-name').value;
+        const centersRaw = document.getElementById('new-gov-centers').value;
+        if (!name) return alert('يرجى إدخال اسم المحافظة');
+
+        const data = JSON.parse(localStorage.getItem('otobeesy_data'));
+        const newGov = {
+            id: data.governorates.length + 1,
+            name,
+            centers: centersRaw.split(',').map(c => c.trim())
+        };
+
+        data.governorates.push(newGov);
+        localStorage.setItem('otobeesy_data', JSON.stringify(data));
+        alert('تم إضافة المحافظة بنجاح');
+        loadSection('admin-panel');
+    };
+
+    window.addNewRoute = () => {
+        const from = document.getElementById('new-route-from').value;
+        const to = document.getElementById('new-route-to').value;
+        const duration = document.getElementById('new-route-duration').value;
+        const price = document.getElementById('new-route-price').value;
+
+        if (!from || !to) return alert('يرجى إدخال المسار');
+
+        const data = JSON.parse(localStorage.getItem('otobeesy_data'));
+        data.routes.push({ from, to, duration, price });
+        localStorage.setItem('otobeesy_data', JSON.stringify(data));
+        alert('تم إضافة المسار بنجاح');
+        loadSection('admin-panel');
+    };
+
+    window.sendAlert = () => {
+        const text = document.getElementById('admin-alert').value;
+        if (!text) return alert('اكتب التنبيه أولاً');
+        const data = JSON.parse(localStorage.getItem('otobeesy_data'));
+        data.alerts.push({ id: Date.now(), text, date: new Date().toLocaleDateString() });
+        localStorage.setItem('otobeesy_data', JSON.stringify(data));
+        alert('تم نشر التنبيه للموظفين');
+        document.getElementById('admin-alert').value = '';
+    };
+
+    window.viewOfficeStaff = (officeId) => {
+        const data = JSON.parse(localStorage.getItem('otobeesy_data'));
+        const office = data.offices.find(o => o.id === officeId);
+        modalBody.innerHTML = `
+            <h3>موظفي ${office.name} (كود: ${office.code})</h3>
+            <div class="staff-grid">
+                <div class="staff-card">
+                    <h4><i class="fas fa-sun"></i> الشيفت الصباحي</h4>
+                    <p id="staff-m-${office.id}">${office.morningShift[0]} - ${office.morningShift[1]}</p>
+                </div>
+                <div class="staff-card">
+                    <h4><i class="fas fa-moon"></i> الشيفت المسائي</h4>
+                    <p id="staff-e-${office.id}">${office.eveningShift[0]} - ${office.eveningShift[1]}</p>
+                </div>
+            </div>
+            ${currentRole === 'admin' ? `
+                <div class="admin-tools mt-4">
+                    <h4>تعديل الطاقم</h4>
+                    <select id="shift-type">
+                        <option value="morning">صباحي</option>
+                        <option value="evening">مسائي</option>
+                    </select>
+                    <input type="text" id="new-staff-name" placeholder="اسم الموظف">
+                    <input type="text" id="new-staff-phone" placeholder="رقم الهاتف">
+                    <button class="btn-sm" onclick="updateStaff('${office.id}')">تحديث الموظف</button>
+                </div>
+            ` : ''}
+        `;
+        modal.classList.remove('hidden');
+    };
+
+    window.updateStaff = (officeId) => {
+        const type = document.getElementById('shift-type').value;
+        const name = document.getElementById('new-staff-name').value;
+        const phone = document.getElementById('new-staff-phone').value;
+
+        if (!name || !phone) return alert('يرجى إدخال الاسم والهاتف');
+
+        const data = JSON.parse(localStorage.getItem('otobeesy_data'));
+        const officeIndex = data.offices.findIndex(o => o.id === officeId);
+        
+        if (type === 'morning') {
+            data.offices[officeIndex].morningShift = [name, phone];
+        } else {
+            data.offices[officeIndex].eveningShift = [name, phone];
+        }
+
+        localStorage.setItem('otobeesy_data', JSON.stringify(data));
+        alert('تم تحديث بيانات الموظف');
+        viewOfficeStaff(officeId); // Refresh modal
+    };
+
+    window.calculateDuration = () => {
+        const from = document.getElementById('route-from').value;
+        const to = document.getElementById('route-to').value;
+        const result = document.getElementById('route-result');
+        
+        if (!from || !to) return alert('يرجى اختيار المحافظات');
+
+        const data = JSON.parse(localStorage.getItem('otobeesy_data'));
+        const route = data.routes.find(r => 
+            (r.from === from && r.to === to) || (r.from === to && r.to === from)
+        );
+
+        if (route) {
+            result.innerHTML = `<span class="text-primary">المدة: ${route.duration} | السعر: ${route.price}</span>`;
+        } else {
+            result.innerHTML = `<span class="text-danger">عذراً، هذا المسار غير مسجل حالياً.</span>`;
+        }
+    };
+
+    // Other existing window functions...
     window.switchShippingTab = (tab) => {
         document.getElementById('ship-search-view').classList.add('hidden');
         document.getElementById('ship-rates-view').classList.add('hidden');
@@ -328,33 +510,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     <strong>ملاحظة الادمن:</strong> يرجى الالتزام بمواعيد الشحن المحددة لهذا المركز.
                 </div>
             </div>
-        `;
-        modal.classList.remove('hidden');
-    };
-
-    window.viewOfficeStaff = (officeId) => {
-        const data = JSON.parse(localStorage.getItem('otobeesy_data'));
-        const office = data.offices.find(o => o.id === officeId);
-        modalBody.innerHTML = `
-            <h3>موظفي ${office.name} (كود: ${office.code})</h3>
-            <div class="staff-grid">
-                <div class="staff-card">
-                    <h4><i class="fas fa-sun"></i> الشيفت الصباحي</h4>
-                    <p>${office.morningShift[0]} - ${office.morningShift[1]}</p>
-                </div>
-                <div class="staff-card">
-                    <h4><i class="fas fa-moon"></i> الشيفت المسائي</h4>
-                    <p>${office.eveningShift[0]} - ${office.eveningShift[1]}</p>
-                </div>
-            </div>
-            ${currentRole === 'admin' ? `
-                <div class="admin-tools mt-4">
-                    <h4>تعديل الطاقم</h4>
-                    <input type="text" placeholder="اسم الموظف">
-                    <button class="btn-sm">إضافة</button>
-                    <button class="btn-sm btn-danger">حذف</button>
-                </div>
-            ` : ''}
         `;
         modal.classList.remove('hidden');
     };
@@ -380,17 +535,6 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         `;
         modal.classList.remove('hidden');
-    };
-
-    window.calculateDuration = () => {
-        const from = document.getElementById('route-from').value;
-        const to = document.getElementById('route-to').value;
-        const result = document.getElementById('route-result');
-        if (from && to) {
-            result.innerHTML = `<span class="text-primary">مدة الرحلة التقريبية من ${from} إلى ${to} هي: 4 ساعات و 30 دقيقة</span>`;
-        } else {
-            alert('يرجى اختيار المحافظات أولاً');
-        }
     };
 
     window.copyText = (text) => {
@@ -422,6 +566,28 @@ document.addEventListener('DOMContentLoaded', () => {
                     `;
                     res.classList.remove('hidden');
                 }
+            });
+        }
+        
+        if (sectionId === 'kb-section') {
+            const searchInput = document.getElementById('kb-search');
+            const officeRows = document.querySelectorAll('#offices-table-body tr');
+            const govCards = document.querySelectorAll('.kb-grid .kb-card');
+
+            searchInput.addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase();
+                
+                // Filter offices
+                officeRows.forEach(row => {
+                    const text = row.innerText.toLowerCase();
+                    row.style.display = text.includes(term) ? '' : 'none';
+                });
+
+                // Filter governorates
+                govCards.forEach(card => {
+                    const text = card.innerText.toLowerCase();
+                    card.style.display = text.includes(term) ? '' : 'none';
+                });
             });
         }
     }
